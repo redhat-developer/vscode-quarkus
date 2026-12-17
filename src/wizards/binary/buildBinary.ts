@@ -20,7 +20,7 @@ import { BuildSupport } from "../../buildSupport/BuildSupport";
 import { ProjectLabelInfo } from "../../definitions/ProjectLabelInfo";
 import { TaskCreator } from "../debugging/TaskCreator";
 import { getQuarkusProject } from "../getQuarkusProject";
-import * as which from "which";
+import which from "which";
 
 const NATIVE_IMAGE_DOCS_URI: Uri = Uri.parse('https://quarkus.io/guides/building-native-image');
 
