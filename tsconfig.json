@@ -1,9 +1,18 @@
 {
   "compilerOptions": {
+    "alwaysStrict": true,
+    "noImplicitAny": false,
+    "noImplicitThis": false,
+    "skipLibCheck": true,
+    "strictFunctionTypes": false,
+    "strictNullChecks": false,
+    "useUnknownInCatchVariables": false,
+
     "target": "es6",
     "lib": ["es6", "WebWorker"],
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "module": "nodenext",
+    "types": ["mocha", "node"],
+    "rootDir": "src",
     "outDir": "out",
     "sourceMap": true
   },
