@@ -5,7 +5,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Uri, workspace } from 'vscode';
 
-import * as expandHomeDir from 'expand-home-dir';
+import expandHomeDir from 'expand-home-dir';
 import { findRuntimes, IJavaRuntime, getSources } from 'jdk-utils';
 import { JavaExtensionAPI } from '../../extension';
 const isWindows = process.platform.indexOf('win') === 0;
