@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import { findUp, findUpStop } from 'find-up';
+import { constants, promises as fs } from 'fs';
 import * as path from 'path';
 import { Uri, WorkspaceFolder } from 'vscode';
 import { FsUtils } from '../utils/fsUtils';
@@ -149,7 +150,7 @@ export abstract class BuildSupport {
   }
 
   /**
-   * Determines if Unix wrapper file exists
+   * Determines if the Unix wrapper is executable
    *
    * If `buildFilePath` is provided, checks if wrapper file exists between root of `folderPath` and
    * directory of `buildFilePath` inclusive
@@ -163,7 +164,17 @@ export abstract class BuildSupport {
     if (buildFilePath) {
       return await this.getWrapperPathFromBuildFile(buildFilePath, folderPath, { windows: false }) !== undefined;
     } else {
-      return (await getFilePathsFromFolder(folderPath, this.buildSupportData.wrapper)).length > 0;
+      const [wrapper] = await getFilePathsFromFolder(folderPath, this.buildSupportData.wrapper);
+      return wrapper ? this.isExecutable(wrapper.fsPath) : false;
+    }
+  }
+
+  private async isExecutable(wrapperPath: string): Promise<boolean> {
+    try {
+      await fs.access(wrapperPath, constants.X_OK);
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -177,11 +188,16 @@ export abstract class BuildSupport {
    */
   public async getWrapperPathFromBuildFile(buildFilePath: string|Uri, folderPath: string, options?: { windows: boolean }): Promise<string | undefined> {
     const findUpOptions = { cwd: typeof buildFilePath === 'string' ? buildFilePath : buildFilePath.fsPath };
-    const wrapperFileName: string = ((options && options.windows) || process.platform === 'win32') ? this.buildSupportData.wrapperWindows : this.buildSupportData.wrapper;
+    const windows = options?.windows ?? (process.platform === 'win32');
+    const wrapperFileName = windows ? this.buildSupportData.wrapperWindows : this.buildSupportData.wrapper;
 
-    return await findUp(dir => {
+    const wrapperPath = await findUp(dir => {
       return (!FsUtils.isSameDirectory(folderPath, dir) && !FsUtils.isSubDirectory(folderPath, dir)) ? findUpStop : wrapperFileName;
     }, findUpOptions);
+    if (wrapperPath && !windows && !await this.isExecutable(wrapperPath)) {
+      return undefined;
+    }
+    return wrapperPath;
   }
 
   public getBuildFile(): string {
